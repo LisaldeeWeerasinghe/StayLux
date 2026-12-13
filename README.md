@@ -119,3 +119,17 @@ The MySQL Connector/J library is not included in this GitHub repository.
 6. Verify that the JAR is available in the Java Build Path.
 
 The application requires this library to connect to the MySQL database.
+
+## Development Contributions
+
+### Lead Developer & System Integration
+- Designed and developed the original StayLux system.
+- Implemented Java OOP architecture and business logic.
+- Developed customer, room, reservation and payment modules.
+- Designed and implemented the graphical user interface.
+- Implemented MySQL database connectivity.
+- Prepared the initial project source code for GitHub.
+
+### Team Collaboration
+Team members contribute through module improvements, testing,
+project documentation and code reviews using dedicated GitHub branches.
