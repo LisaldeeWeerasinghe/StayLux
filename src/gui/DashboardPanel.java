@@ -202,6 +202,26 @@ public class DashboardPanel extends JPanel {
         );
 
         JLabel titleLabel = new JLabel(title);
+        
+        String tooltip = switch (title) {
+        case "Total Customers" ->
+            "Total number of registered customers.";
+        case "Total Rooms" ->
+            "Total number of hotel rooms.";
+        case "Total Reservations" ->
+            "Total number of recorded reservations.";
+        case "Total Revenue" ->
+            "Total revenue from paid reservations.";
+        case "Bookable Rooms" ->
+            "Rooms marked as available for booking.";
+        case "Unavailable Rooms" ->
+            "Rooms marked as unavailable.";
+        default -> title;
+    };
+
+    panel.setToolTipText(tooltip);
+    titleLabel.setToolTipText(tooltip);
+    value.setToolTipText(tooltip);
 
         titleLabel.setFont(
             new Font("Segoe UI", Font.PLAIN, 14)
