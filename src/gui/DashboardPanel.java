@@ -50,11 +50,15 @@ public class DashboardPanel extends JPanel {
             new BoxLayout(content, BoxLayout.Y_AXIS)
         );
 
-        content.add(createStatistics());
+        JPanel statisticsPanel = createStatistics();
+        statisticsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(statisticsPanel);
 
         content.add(Box.createVerticalStrut(20));
 
-        content.add(createPaymentOverview());
+        JPanel paymentPanel = createPaymentOverview();
+        paymentPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(paymentPanel);
 
         add(content, BorderLayout.CENTER);
         add(createFooter(), BorderLayout.SOUTH);
