@@ -50,11 +50,15 @@ public class DashboardPanel extends JPanel {
             new BoxLayout(content, BoxLayout.Y_AXIS)
         );
 
-        content.add(createStatistics());
+        JPanel statisticsPanel = createStatistics();
+        statisticsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(statisticsPanel);
 
         content.add(Box.createVerticalStrut(20));
 
-        content.add(createPaymentOverview());
+        JPanel paymentPanel = createPaymentOverview();
+        paymentPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        content.add(paymentPanel);
 
         add(content, BorderLayout.CENTER);
         add(createFooter(), BorderLayout.SOUTH);
@@ -100,6 +104,14 @@ public class DashboardPanel extends JPanel {
         titles.add(subtitle);
 
         JButton refreshButton = new JButton("Refresh");
+        
+        refreshButton.setMnemonic(
+        	    java.awt.event.KeyEvent.VK_R
+        	);
+
+        	refreshButton.setToolTipText(
+        	    "Refresh dashboard statistics (Alt + R)"
+        	);
 
         refreshButton.setBackground(
             new Color(37, 99, 235)
@@ -503,7 +515,7 @@ public class DashboardPanel extends JPanel {
                 );
             }
 
-        } catch (SQLException e) {
+        } catch (SQLException | NullPointerException e) {
 
             resetStatistics();
 
@@ -515,8 +527,9 @@ public class DashboardPanel extends JPanel {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Unable to load dashboard data:\n"
-                + e.getMessage(),
+                "Unable to load dashboard data.\n"
+                		+ "Please check your MySQL server and "
+                		+ "database connection settings, then try again.",
                 "Database Error",
                 JOptionPane.ERROR_MESSAGE
             );
