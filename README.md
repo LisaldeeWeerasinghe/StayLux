@@ -133,3 +133,16 @@ The application requires this library to connect to the MySQL database.
 ### Team Collaboration
 Team members contribute through module improvements, testing,
 project documentation and code reviews using dedicated GitHub branches.
+
+## MySQL Connector/J Setup
+
+1. Install Java JDK 25 and Eclipse IDE.
+2. Download MySQL Connector/J from the official MySQL website:
+   https://dev.mysql.com/downloads/connector/j/
+3. Create a folder named `lib` in the project root.
+4. Place `mysql-connector-j-26.10.0.jar` inside the `lib` folder.
+5. Refresh the Eclipse project.
+6. Verify the MySQL Connector in the Java Build Path.
+7. Configure the MySQL database connection.
+8. Run `gui.MainFrame` as a Java Application.
+
