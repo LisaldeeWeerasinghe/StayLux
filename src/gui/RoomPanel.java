@@ -251,6 +251,14 @@ priceField.setToolTipText(
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
+            @Override
+public Class<?> getColumnClass(int column) {
+    switch (column) {
+        case 0: return Integer.class;
+        case 2: return BigDecimal.class;
+        default: return String.class;
+    }
+}
 
             @Override
             public boolean isCellEditable(
@@ -261,6 +269,7 @@ priceField.setToolTipText(
         };
 
         roomTable = new JTable(tableModel);
+roomTable.setAutoCreateRowSorter(true);
 
         roomTable.setRowHeight(30);
 
@@ -283,9 +292,11 @@ priceField.setToolTipText(
 
                 if (!e.getValueIsAdjusting()) {
 
-                    int row = roomTable.getSelectedRow();
+                   int row = roomTable.getSelectedRow();
 
-                    if (row >= 0) {
+if (row >= 0) {
+
+    row = roomTable.convertRowIndexToModel(row);
 
                         idField.setText(
                             tableModel.getValueAt(row, 0)
