@@ -79,10 +79,26 @@ public class CustomerPanel extends JPanel {
 
         fields.setOpaque(false);
 
-        idField = new JTextField();
-        nameField = new JTextField();
-        phoneField = new JTextField();
-        emailField = new JTextField();
+idField = new JTextField();
+nameField = new JTextField();
+phoneField = new JTextField();
+emailField = new JTextField();
+
+idField.setToolTipText(
+    "Enter a unique positive customer ID"
+);
+
+nameField.setToolTipText(
+    "Enter the customer's full name"
+);
+
+phoneField.setToolTipText(
+    "Enter a 10-digit phone number"
+);
+
+emailField.setToolTipText(
+    "Enter a valid email address"
+);
 
         fields.add(createField("Customer ID", idField));
         fields.add(createField("Full Name", nameField));
@@ -235,6 +251,7 @@ public class CustomerPanel extends JPanel {
         };
 
         customerTable = new JTable(tableModel);
+        customerTable.setAutoCreateRowSorter(true);
 
         customerTable.setRowHeight(30);
 
@@ -257,9 +274,11 @@ public class CustomerPanel extends JPanel {
 
                 if (!e.getValueIsAdjusting()) {
 
-                    int row = customerTable.getSelectedRow();
+                   int row = customerTable.getSelectedRow();
 
-                    if (row >= 0) {
+                   if (row >= 0) {
+
+         row = customerTable.convertRowIndexToModel(row);
 
                         idField.setText(
                             tableModel.getValueAt(row, 0)
@@ -313,42 +332,49 @@ public class CustomerPanel extends JPanel {
     // Validate Customer Details
     private boolean validateFields() {
 
-        try {
-            getCustomerId();
-        } catch (IllegalArgumentException e) {
+    try {
+        getCustomerId();
+    } catch (IllegalArgumentException e) {
 
-            showError("Enter a valid positive Customer ID!");
-            return false;
-        }
-
-        String name = nameField.getText().trim();
-        String phone = phoneField.getText().trim();
-        String email = emailField.getText().trim();
-
-        if (name.isEmpty() || name.length() > 100) {
-
-            showError("Enter a valid customer name!");
-            return false;
-        }
-
-        if (!phone.matches("[0-9]{10}")) {
-
-            showError("Phone number must contain 10 digits!");
-            return false;
-        }
-
-        if (email.length() > 100 ||
-            !email.matches(
-                "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
-            )) {
-
-            showError("Enter a valid email address!");
-            return false;
-        }
-
-        return true;
+        showError("Enter a valid positive Customer ID!");
+        idField.requestFocusInWindow();
+        idField.selectAll();
+        return false;
     }
 
+    String name = nameField.getText().trim();
+    String phone = phoneField.getText().trim();
+    String email = emailField.getText().trim();
+
+    if (name.isEmpty() || name.length() > 100) {
+
+        showError("Enter a valid customer name!");
+        nameField.requestFocusInWindow();
+        nameField.selectAll();
+        return false;
+    }
+
+    if (!phone.matches("[0-9]{10}")) {
+
+        showError("Phone number must contain 10 digits!");
+        phoneField.requestFocusInWindow();
+        phoneField.selectAll();
+        return false;
+    }
+
+    if (email.length() > 100 ||
+        !email.matches(
+            "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        )) {
+
+        showError("Enter a valid email address!");
+        emailField.requestFocusInWindow();
+        emailField.selectAll();
+        return false;
+    }
+
+    return true;
+} 
     // Load All Customers
     public void loadCustomers() {
 
@@ -379,8 +405,7 @@ public class CustomerPanel extends JPanel {
 
         } catch (SQLException e) {
 
-            showError("Unable to load customers: "
-                + e.getMessage());
+           handleDatabaseError("load customers", e);
         }
     }
 
@@ -424,8 +449,8 @@ public class CustomerPanel extends JPanel {
 
             } else {
 
-                showError(e.getMessage());
-            }
+    handleDatabaseError("add customer", e);
+}
         }
     }
 
@@ -470,8 +495,8 @@ public class CustomerPanel extends JPanel {
 
         } catch (SQLException e) {
 
-            showError(e.getMessage());
-        }
+    handleDatabaseError("update customer", e);
+}
     }
 
     // Delete Customer
@@ -535,74 +560,86 @@ public class CustomerPanel extends JPanel {
 
             } else {
 
-                showError(e.getMessage());
-            }
+    handleDatabaseError("delete customer", e);
+}
         }
     }
 
     // Search Customer
     private void searchCustomer() {
 
-        try {
+    String keyword = JOptionPane.showInputDialog(
+        this,
+        "Enter Customer ID, Name, Phone or Email:",
+        "Search Customer",
+        JOptionPane.QUESTION_MESSAGE
+    );
 
-            int id = getCustomerId();
+    if (keyword == null) {
+        return;
+    }
 
-            String sql =
-                "SELECT * FROM customers WHERE customer_id = ?";
+    keyword = keyword.trim();
 
-            try (
-                Connection con =
-                    DatabaseConnection.getConnection();
+    if (keyword.isEmpty()) {
+        showError("Please enter a search keyword!");
+        return;
+    }
 
-                PreparedStatement ps =
-                    con.prepareStatement(sql)
-            ) {
+    String sql =
+        "SELECT * FROM customers "
+        + "WHERE CAST(customer_id AS CHAR) = ? "
+        + "OR name LIKE ? "
+        + "OR phone LIKE ? "
+        + "OR email LIKE ? "
+        + "ORDER BY customer_id";
 
-                ps.setInt(1, id);
+    try (
+        Connection con =
+            DatabaseConnection.getConnection();
 
-                try (ResultSet rs = ps.executeQuery()) {
+        PreparedStatement ps =
+            con.prepareStatement(sql)
+    ) {
 
-                    if (rs.next()) {
+        ps.setString(1, keyword);
+        ps.setString(2, "%" + keyword + "%");
+        ps.setString(3, "%" + keyword + "%");
+        ps.setString(4, "%" + keyword + "%");
 
-                        nameField.setText(
-                            rs.getString("name")
-                        );
+        try (ResultSet rs = ps.executeQuery()) {
 
-                        phoneField.setText(
-                            rs.getString("phone")
-                        );
+            clearFields();
+            tableModel.setRowCount(0);
 
-                        emailField.setText(
-                            rs.getString("email")
-                        );
+            int count = 0;
 
-                        tableModel.setRowCount(0);
+            while (rs.next()) {
 
-                        tableModel.addRow(new Object[] {
-                            rs.getInt("customer_id"),
-                            rs.getString("name"),
-                            rs.getString("phone"),
-                            rs.getString("email")
-                        });
+                tableModel.addRow(new Object[] {
+                    rs.getInt("customer_id"),
+                    rs.getString("name"),
+                    rs.getString("phone"),
+                    rs.getString("email")
+                });
 
-                        showMessage("Customer found!");
-
-                    } else {
-
-                        showError("Customer not found!");
-                    }
-                }
+                count++;
             }
 
-        } catch (IllegalArgumentException e) {
-
-            showError("Enter a valid Customer ID!");
-
-        } catch (SQLException e) {
-
-            showError(e.getMessage());
+            if (count == 0) {
+                showError("No matching customers found!");
+            } else {
+                showMessage(
+                    count + " customer(s) found!"
+                );
+            }
         }
+
+    } catch (SQLException e) {
+
+       handleDatabaseError("search customers", e);
     }
+}
 
     // Clear Input Fields
     private void clearFields() {
@@ -616,7 +653,32 @@ public class CustomerPanel extends JPanel {
 
         idField.requestFocusInWindow();
     }
+// Handle Database Errors
+    private void handleDatabaseError(
+        String operation, SQLException e
+    ) {
 
+        System.err.println(
+            operation + ": " + e.getMessage()
+        );
+
+        String state = e.getSQLState();
+
+        if (state != null && state.startsWith("08")) {
+
+            showError(
+                "Database connection failed. "
+                + "Please check the connection and try again."
+            );
+
+        } else {
+
+            showError(
+                "Unable to " + operation
+                + ". Please try again."
+            );
+        }
+    }
     // Success Message
     private void showMessage(String message) {
 
