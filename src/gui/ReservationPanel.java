@@ -114,6 +114,13 @@ public class ReservationPanel extends JPanel {
             new String[] {"Paid", "Pending"}
         );
 
+        bookingIdField.setToolTipText("Enter a positive booking ID");
+customerBox.setToolTipText("Select a registered customer");
+roomBox.setToolTipText("Select an available room");
+checkInField.setToolTipText("Enter check-in date (YYYY-MM-DD)");
+checkOutField.setToolTipText("Enter check-out date (YYYY-MM-DD)");
+paymentMethodBox.setToolTipText("Select Cash or Card");
+paymentStatusBox.setToolTipText("Select Paid or Pending");
         nightsLabel = new JLabel("0");
 
         nightsLabel.setFont(
@@ -347,6 +354,8 @@ public class ReservationPanel extends JPanel {
         };
 
         bookingTable = new JTable(tableModel);
+        bookingTable.setAutoCreateRowSorter(true);
+        bookingTable.getTableHeader().setReorderingAllowed(false);
 
         bookingTable.setRowHeight(28);
 
@@ -368,7 +377,9 @@ public class ReservationPanel extends JPanel {
                 if (!e.getValueIsAdjusting() && row >= 0) {
 
                     bookingIdField.setText(
-                        tableModel.getValueAt(row, 0)
+                       tableModel.getValueAt(
+    bookingTable.convertRowIndexToModel(row), 0
+)
                             .toString()
                     );
                 }
@@ -485,51 +496,89 @@ public class ReservationPanel extends JPanel {
     }
 
     // Validate Booking ID
-    private int getBookingId() {
+   private int getBookingId() {
 
-        int id = Integer.parseInt(
-            bookingIdField.getText().trim()
-        );
+    String input = bookingIdField.getText().trim();
+
+    try {
+
+        int id = Integer.parseInt(input);
 
         if (id <= 0) {
-
-            throw new IllegalArgumentException(
-                "Booking ID must be positive!"
-            );
+            throw new NumberFormatException();
         }
 
         return id;
+
+    } catch (NumberFormatException e) {
+
+        bookingIdField.requestFocusInWindow();
+        bookingIdField.selectAll();
+
+        throw new IllegalArgumentException(
+            "Enter a valid positive Booking ID!"
+        );
     }
+}
 
     // Validate Dates
-    private long getNights() {
+   
+private long getNights() {
 
-        LocalDate checkIn = LocalDate.parse(
+    LocalDate checkIn;
+    LocalDate checkOut;
+
+    try {
+        checkIn = LocalDate.parse(
             checkInField.getText().trim()
         );
+    } catch (java.time.format.DateTimeParseException e) {
 
-        LocalDate checkOut = LocalDate.parse(
-            checkOutField.getText().trim()
-        );
+        checkInField.requestFocusInWindow();
+        checkInField.selectAll();
 
-        if (checkIn.isBefore(LocalDate.now())) {
-
-            throw new IllegalArgumentException(
-                "Check-in date cannot be in the past!"
-            );
-        }
-
-        if (!checkOut.isAfter(checkIn)) {
-
-            throw new IllegalArgumentException(
-                "Check-out must be after check-in!"
-            );
-        }
-
-        return ChronoUnit.DAYS.between(
-            checkIn, checkOut
+        throw new IllegalArgumentException(
+            "Enter a valid check-in date (YYYY-MM-DD)!"
         );
     }
+
+    try {
+        checkOut = LocalDate.parse(
+            checkOutField.getText().trim()
+        );
+    } catch (java.time.format.DateTimeParseException e) {
+
+        checkOutField.requestFocusInWindow();
+        checkOutField.selectAll();
+
+        throw new IllegalArgumentException(
+            "Enter a valid check-out date (YYYY-MM-DD)!"
+        );
+    }
+
+    if (checkIn.isBefore(LocalDate.now())) {
+
+        checkInField.requestFocusInWindow();
+
+        throw new IllegalArgumentException(
+            "Check-in date cannot be in the past!"
+        );
+    }
+
+    if (!checkOut.isAfter(checkIn)) {
+
+        checkOutField.requestFocusInWindow();
+
+        throw new IllegalArgumentException(
+            "Check-out must be after check-in!"
+        );
+    }
+
+    return ChronoUnit.DAYS.between(
+        checkIn, checkOut
+    );
+}
+
 
     // Display Total Amount
     private void displayAmount(

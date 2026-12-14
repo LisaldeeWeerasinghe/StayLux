@@ -196,6 +196,25 @@ public class PaymentPanel extends JPanel {
             "View Details", new Color(52, 93, 157)
         );
 
+        bookingIdField.setToolTipText(
+    "Enter a booking ID or leave empty for all bookings"
+);
+
+statusBox.setToolTipText(
+    "Filter payments by Paid or Pending status"
+);
+
+searchButton.setToolTipText(
+    "Search payment records using selected filters"
+);
+
+refreshButton.setToolTipText(
+    "Reset filters and reload payment records"
+);
+
+detailsButton.setToolTipText(
+    "View details of the selected payment record"
+);
         searchButton.addActionListener(
             e -> searchPayments()
         );
@@ -292,6 +311,8 @@ public class PaymentPanel extends JPanel {
         };
 
         paymentTable = new JTable(tableModel);
+        paymentTable.setAutoCreateRowSorter(true);
+paymentTable.getTableHeader().setReorderingAllowed(false);
 
         paymentTable.setRowHeight(30);
 
@@ -317,9 +338,10 @@ public class PaymentPanel extends JPanel {
                 if (!e.getValueIsAdjusting() && row >= 0) {
 
                     bookingIdField.setText(
-                        tableModel.getValueAt(row, 0)
-                            .toString()
-                    );
+    tableModel.getValueAt(
+        paymentTable.convertRowIndexToModel(row), 0
+    ).toString()
+);
                 }
             });
 
@@ -502,35 +524,37 @@ public class PaymentPanel extends JPanel {
     }
 
     // Search Payments
-    private void searchPayments() {
+   private void searchPayments() {
 
-        try {
+    try {
 
-            Integer bookingId = null;
+        Integer bookingId = null;
 
-            String input =
-                bookingIdField.getText().trim();
+        String input =
+            bookingIdField.getText().trim();
 
-            if (!input.isEmpty()) {
+        if (!input.isEmpty()) {
 
-                bookingId = Integer.parseInt(input);
+            bookingId = Integer.parseInt(input);
 
-                if (bookingId <= 0) {
-
-                    throw new IllegalArgumentException();
-                }
+            if (bookingId <= 0) {
+                throw new IllegalArgumentException();
             }
-
-            String status =
-                statusBox.getSelectedItem().toString();
-
-            loadPayments(bookingId, status);
-
-        } catch (IllegalArgumentException e) {
-
-            showError("Enter a valid Booking ID!");
         }
+
+        String status =
+            statusBox.getSelectedItem().toString();
+
+        loadPayments(bookingId, status);
+
+    } catch (IllegalArgumentException e) {
+
+        showError("Enter a valid positive Booking ID!");
+
+        bookingIdField.requestFocusInWindow();
+        bookingIdField.selectAll();
     }
+}
 
     // View Payment Details
     private void viewPaymentDetails() {
@@ -545,7 +569,7 @@ public class PaymentPanel extends JPanel {
 
             return;
         }
-
+       row = paymentTable.convertRowIndexToModel(row);
         String details =
             "HOTEL RESERVATION PAYMENT SUMMARY\n"
             + "---------------------------------------\n\n"
