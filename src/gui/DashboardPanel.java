@@ -515,7 +515,7 @@ public class DashboardPanel extends JPanel {
                 );
             }
 
-        } catch (SQLException e) {
+        } catch (SQLException | NullPointerException e) {
 
             resetStatistics();
 
@@ -527,8 +527,9 @@ public class DashboardPanel extends JPanel {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Unable to load dashboard data:\n"
-                + e.getMessage(),
+                "Unable to load dashboard data.\n"
+                		+ "Please check your MySQL server and "
+                		+ "database connection settings, then try again.",
                 "Database Error",
                 JOptionPane.ERROR_MESSAGE
             );
