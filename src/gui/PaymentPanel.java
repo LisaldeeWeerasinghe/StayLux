@@ -311,6 +311,8 @@ detailsButton.setToolTipText(
         };
 
         paymentTable = new JTable(tableModel);
+        paymentTable.setAutoCreateRowSorter(true);
+paymentTable.getTableHeader().setReorderingAllowed(false);
 
         paymentTable.setRowHeight(30);
 
@@ -336,9 +338,10 @@ detailsButton.setToolTipText(
                 if (!e.getValueIsAdjusting() && row >= 0) {
 
                     bookingIdField.setText(
-                        tableModel.getValueAt(row, 0)
-                            .toString()
-                    );
+    tableModel.getValueAt(
+        paymentTable.convertRowIndexToModel(row), 0
+    ).toString()
+);
                 }
             });
 
@@ -566,7 +569,7 @@ detailsButton.setToolTipText(
 
             return;
         }
-
+       row = paymentTable.convertRowIndexToModel(row);
         String details =
             "HOTEL RESERVATION PAYMENT SUMMARY\n"
             + "---------------------------------------\n\n"
