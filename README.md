@@ -119,3 +119,78 @@ The MySQL Connector/J library is not included in this GitHub repository.
 6. Verify that the JAR is available in the Java Build Path.
 
 The application requires this library to connect to the MySQL database.
+
+## Development Contributions
+
+### Lead Developer & System Integration
+- Designed and developed the original StayLux system.
+- Implemented Java OOP architecture and business logic.
+- Developed customer, room, reservation and payment modules.
+- Designed and implemented the graphical user interface.
+- Implemented MySQL database connectivity.
+- Prepared the initial project source code for GitHub.
+
+### Team Collaboration
+Team members contribute through module improvements, testing,
+project documentation and code reviews using dedicated GitHub branches.
+
+## MySQL Connector/J Setup
+
+1. Install Java JDK 25 and Eclipse IDE.
+2. Download MySQL Connector/J from the official MySQL website:
+   https://dev.mysql.com/downloads/connector/j/
+3. Create a folder named `lib` in the project root.
+4. Place `mysql-connector-j-26.10.0.jar` inside the `lib` folder.
+5. Refresh the Eclipse project.
+6. Verify the MySQL Connector in the Java Build Path.
+7. Configure the MySQL database connection.
+8. Run `gui.MainFrame` as a Java Application.
+
+## Member 1 - Customer Management Improvements
+
+### Contributions
+
+- Synchronized the customer management branch with main.
+- Added descriptive tooltips to customer input fields.
+- Improved input validation and automatic field focus.
+- Implemented customer table sorting.
+- Fixed row selection after sorting.
+- Enhanced search by customer ID, name, phone and email.
+- Improved database error handling with user-friendly messages.
+
+### Technologies Used
+
+- Java
+- Java Swing
+- MySQL
+- JDBC
+- Git and GitHub
+
+### Testing Status
+
+- Customer management code improvements completed.
+- Runtime testing of the latest changes is pending.
+- Final integration testing is planned on the main project.
+
+### Branch
+
+`customer_management`
+
+## Room Management Module Improvements
+
+The Room Management module has been enhanced with:
+
+- Descriptive tooltips for room input fields.
+- Improved input validation and automatic field focus.
+- Numeric sorting for room IDs and prices.
+- Correct row selection after table sorting.
+- Search by room ID, room type and availability.
+- User-friendly database error handling.
+- Preservation of existing room management operations.
+
+### Testing Status
+
+- Source code improvements: Completed.
+- Runtime testing: Pending.
+- Final integrated system testing: Pending.
+-
