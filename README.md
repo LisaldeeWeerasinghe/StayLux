@@ -194,3 +194,22 @@ The Room Management module has been enhanced with:
 - Runtime testing: Pending.
 - Final integrated system testing: Pending.
 -
+
+## Reservation and Payment Management Improvements
+
+### Reservation Management
+- Added descriptive input field tooltips.
+- Improved booking ID validation.
+- Improved check-in and check-out date validation.
+- Enabled reservation table sorting.
+- Corrected row selection after sorting.
+
+### Payment Management
+- Added descriptive payment control tooltips.
+- Improved payment search validation.
+- Improved invalid input focus and selection.
+- Enabled payment table sorting.
+- Corrected payment record selection and details display.
+
+### Testing Status
+- Runtime testing of the latest improvements is pending.
