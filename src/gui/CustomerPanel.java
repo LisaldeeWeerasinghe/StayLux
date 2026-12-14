@@ -329,42 +329,49 @@ emailField.setToolTipText(
     // Validate Customer Details
     private boolean validateFields() {
 
-        try {
-            getCustomerId();
-        } catch (IllegalArgumentException e) {
+    try {
+        getCustomerId();
+    } catch (IllegalArgumentException e) {
 
-            showError("Enter a valid positive Customer ID!");
-            return false;
-        }
-
-        String name = nameField.getText().trim();
-        String phone = phoneField.getText().trim();
-        String email = emailField.getText().trim();
-
-        if (name.isEmpty() || name.length() > 100) {
-
-            showError("Enter a valid customer name!");
-            return false;
-        }
-
-        if (!phone.matches("[0-9]{10}")) {
-
-            showError("Phone number must contain 10 digits!");
-            return false;
-        }
-
-        if (email.length() > 100 ||
-            !email.matches(
-                "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
-            )) {
-
-            showError("Enter a valid email address!");
-            return false;
-        }
-
-        return true;
+        showError("Enter a valid positive Customer ID!");
+        idField.requestFocusInWindow();
+        idField.selectAll();
+        return false;
     }
 
+    String name = nameField.getText().trim();
+    String phone = phoneField.getText().trim();
+    String email = emailField.getText().trim();
+
+    if (name.isEmpty() || name.length() > 100) {
+
+        showError("Enter a valid customer name!");
+        nameField.requestFocusInWindow();
+        nameField.selectAll();
+        return false;
+    }
+
+    if (!phone.matches("[0-9]{10}")) {
+
+        showError("Phone number must contain 10 digits!");
+        phoneField.requestFocusInWindow();
+        phoneField.selectAll();
+        return false;
+    }
+
+    if (email.length() > 100 ||
+        !email.matches(
+            "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        )) {
+
+        showError("Enter a valid email address!");
+        emailField.requestFocusInWindow();
+        emailField.selectAll();
+        return false;
+    }
+
+    return true;
+} 
     // Load All Customers
     public void loadCustomers() {
 
