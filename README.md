@@ -175,3 +175,22 @@ project documentation and code reviews using dedicated GitHub branches.
 ### Branch
 
 `customer_management`
+
+## Room Management Module Improvements
+
+The Room Management module has been enhanced with:
+
+- Descriptive tooltips for room input fields.
+- Improved input validation and automatic field focus.
+- Numeric sorting for room IDs and prices.
+- Correct row selection after table sorting.
+- Search by room ID, room type and availability.
+- User-friendly database error handling.
+- Preservation of existing room management operations.
+
+### Testing Status
+
+- Source code improvements: Completed.
+- Runtime testing: Pending.
+- Final integrated system testing: Pending.
+-
