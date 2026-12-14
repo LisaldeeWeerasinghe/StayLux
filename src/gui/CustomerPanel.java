@@ -405,8 +405,7 @@ emailField.setToolTipText(
 
         } catch (SQLException e) {
 
-            showError("Unable to load customers: "
-                + e.getMessage());
+           handleDatabaseError("load customers", e);
         }
     }
 
@@ -450,8 +449,8 @@ emailField.setToolTipText(
 
             } else {
 
-                showError(e.getMessage());
-            }
+    handleDatabaseError("add customer", e);
+}
         }
     }
 
@@ -496,8 +495,8 @@ emailField.setToolTipText(
 
         } catch (SQLException e) {
 
-            showError(e.getMessage());
-        }
+    handleDatabaseError("update customer", e);
+}
     }
 
     // Delete Customer
@@ -561,8 +560,8 @@ emailField.setToolTipText(
 
             } else {
 
-                showError(e.getMessage());
-            }
+    handleDatabaseError("delete customer", e);
+}
         }
     }
 
@@ -638,8 +637,7 @@ emailField.setToolTipText(
 
     } catch (SQLException e) {
 
-        showError("Unable to search customers: "
-            + e.getMessage());
+       handleDatabaseError("search customers", e);
     }
 }
 
