@@ -196,6 +196,25 @@ public class PaymentPanel extends JPanel {
             "View Details", new Color(52, 93, 157)
         );
 
+        bookingIdField.setToolTipText(
+    "Enter a booking ID or leave empty for all bookings"
+);
+
+statusBox.setToolTipText(
+    "Filter payments by Paid or Pending status"
+);
+
+searchButton.setToolTipText(
+    "Search payment records using selected filters"
+);
+
+refreshButton.setToolTipText(
+    "Reset filters and reload payment records"
+);
+
+detailsButton.setToolTipText(
+    "View details of the selected payment record"
+);
         searchButton.addActionListener(
             e -> searchPayments()
         );
