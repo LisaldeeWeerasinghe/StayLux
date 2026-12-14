@@ -521,35 +521,37 @@ detailsButton.setToolTipText(
     }
 
     // Search Payments
-    private void searchPayments() {
+   private void searchPayments() {
 
-        try {
+    try {
 
-            Integer bookingId = null;
+        Integer bookingId = null;
 
-            String input =
-                bookingIdField.getText().trim();
+        String input =
+            bookingIdField.getText().trim();
 
-            if (!input.isEmpty()) {
+        if (!input.isEmpty()) {
 
-                bookingId = Integer.parseInt(input);
+            bookingId = Integer.parseInt(input);
 
-                if (bookingId <= 0) {
-
-                    throw new IllegalArgumentException();
-                }
+            if (bookingId <= 0) {
+                throw new IllegalArgumentException();
             }
-
-            String status =
-                statusBox.getSelectedItem().toString();
-
-            loadPayments(bookingId, status);
-
-        } catch (IllegalArgumentException e) {
-
-            showError("Enter a valid Booking ID!");
         }
+
+        String status =
+            statusBox.getSelectedItem().toString();
+
+        loadPayments(bookingId, status);
+
+    } catch (IllegalArgumentException e) {
+
+        showError("Enter a valid positive Booking ID!");
+
+        bookingIdField.requestFocusInWindow();
+        bookingIdField.selectAll();
     }
+}
 
     // View Payment Details
     private void viewPaymentDetails() {
