@@ -569,66 +569,79 @@ emailField.setToolTipText(
     // Search Customer
     private void searchCustomer() {
 
-        try {
+    String keyword = JOptionPane.showInputDialog(
+        this,
+        "Enter Customer ID, Name, Phone or Email:",
+        "Search Customer",
+        JOptionPane.QUESTION_MESSAGE
+    );
 
-            int id = getCustomerId();
+    if (keyword == null) {
+        return;
+    }
 
-            String sql =
-                "SELECT * FROM customers WHERE customer_id = ?";
+    keyword = keyword.trim();
 
-            try (
-                Connection con =
-                    DatabaseConnection.getConnection();
+    if (keyword.isEmpty()) {
+        showError("Please enter a search keyword!");
+        return;
+    }
 
-                PreparedStatement ps =
-                    con.prepareStatement(sql)
-            ) {
+    String sql =
+        "SELECT * FROM customers "
+        + "WHERE CAST(customer_id AS CHAR) = ? "
+        + "OR name LIKE ? "
+        + "OR phone LIKE ? "
+        + "OR email LIKE ? "
+        + "ORDER BY customer_id";
 
-                ps.setInt(1, id);
+    try (
+        Connection con =
+            DatabaseConnection.getConnection();
 
-                try (ResultSet rs = ps.executeQuery()) {
+        PreparedStatement ps =
+            con.prepareStatement(sql)
+    ) {
 
-                    if (rs.next()) {
+        ps.setString(1, keyword);
+        ps.setString(2, "%" + keyword + "%");
+        ps.setString(3, "%" + keyword + "%");
+        ps.setString(4, "%" + keyword + "%");
 
-                        nameField.setText(
-                            rs.getString("name")
-                        );
+        try (ResultSet rs = ps.executeQuery()) {
 
-                        phoneField.setText(
-                            rs.getString("phone")
-                        );
+            clearFields();
+            tableModel.setRowCount(0);
 
-                        emailField.setText(
-                            rs.getString("email")
-                        );
+            int count = 0;
 
-                        tableModel.setRowCount(0);
+            while (rs.next()) {
 
-                        tableModel.addRow(new Object[] {
-                            rs.getInt("customer_id"),
-                            rs.getString("name"),
-                            rs.getString("phone"),
-                            rs.getString("email")
-                        });
+                tableModel.addRow(new Object[] {
+                    rs.getInt("customer_id"),
+                    rs.getString("name"),
+                    rs.getString("phone"),
+                    rs.getString("email")
+                });
 
-                        showMessage("Customer found!");
-
-                    } else {
-
-                        showError("Customer not found!");
-                    }
-                }
+                count++;
             }
 
-        } catch (IllegalArgumentException e) {
-
-            showError("Enter a valid Customer ID!");
-
-        } catch (SQLException e) {
-
-            showError(e.getMessage());
+            if (count == 0) {
+                showError("No matching customers found!");
+            } else {
+                showMessage(
+                    count + " customer(s) found!"
+                );
+            }
         }
+
+    } catch (SQLException e) {
+
+        showError("Unable to search customers: "
+            + e.getMessage());
     }
+}
 
     // Clear Input Fields
     private void clearFields() {
