@@ -492,21 +492,30 @@ paymentStatusBox.setToolTipText("Select Paid or Pending");
     }
 
     // Validate Booking ID
-    private int getBookingId() {
+   private int getBookingId() {
 
-        int id = Integer.parseInt(
-            bookingIdField.getText().trim()
-        );
+    String input = bookingIdField.getText().trim();
+
+    try {
+
+        int id = Integer.parseInt(input);
 
         if (id <= 0) {
-
-            throw new IllegalArgumentException(
-                "Booking ID must be positive!"
-            );
+            throw new NumberFormatException();
         }
 
         return id;
+
+    } catch (NumberFormatException e) {
+
+        bookingIdField.requestFocusInWindow();
+        bookingIdField.selectAll();
+
+        throw new IllegalArgumentException(
+            "Enter a valid positive Booking ID!"
+        );
     }
+}
 
     // Validate Dates
     private long getNights() {
