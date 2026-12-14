@@ -626,74 +626,79 @@ if (row >= 0) {
     // Search Room
     private void searchRoom() {
 
-        try {
+    String keyword = JOptionPane.showInputDialog(
+        this,
+        "Enter Room ID, Type or Availability:",
+        "Search Room",
+        JOptionPane.QUESTION_MESSAGE
+    );
 
-            int id = getRoomId();
-
-            String sql =
-                "SELECT * FROM rooms WHERE room_id = ?";
-
-            try (
-                Connection con =
-                    DatabaseConnection.getConnection();
-
-                PreparedStatement ps =
-                    con.prepareStatement(sql)
-            ) {
-
-                ps.setInt(1, id);
-
-                try (ResultSet rs = ps.executeQuery()) {
-
-                    if (rs.next()) {
-
-                        String status =
-                            rs.getBoolean("available")
-                                ? "Available"
-                                : "Unavailable";
-
-                        typeField.setText(
-                            rs.getString("room_type")
-                        );
-
-                        priceField.setText(
-                            rs.getBigDecimal("price")
-                                .toPlainString()
-                        );
-
-                        availabilityBox.setSelectedItem(
-                            status
-                        );
-
-                        tableModel.setRowCount(0);
-
-                        tableModel.addRow(new Object[] {
-
-                            rs.getInt("room_id"),
-                            rs.getString("room_type"),
-                            rs.getBigDecimal("price"),
-                            status
-                        });
-
-                        showMessage("Room found!");
-
-                    } else {
-
-                        showError("Room not found!");
-                    }
-                }
-            }
-
-        } catch (IllegalArgumentException e) {
-
-            showError("Enter a valid Room ID!");
-
-        } catch (SQLException e) {
-
-            showError(e.getMessage());
-        }
+    if (keyword == null) {
+        return;
     }
 
+    keyword = keyword.trim();
+
+    if (keyword.isEmpty()) {
+        showError("Please enter a search keyword!");
+        return;
+    }
+
+    String sql =
+        "SELECT * FROM rooms "
+        + "WHERE CAST(room_id AS CHAR) = ? "
+        + "OR room_type LIKE ? "
+        + "OR (available = 1 AND LOWER(?) = 'available') "
+        + "OR (available = 0 AND LOWER(?) = 'unavailable') "
+        + "ORDER BY room_id";
+
+    try (
+        Connection con =
+            DatabaseConnection.getConnection();
+
+        PreparedStatement ps =
+            con.prepareStatement(sql)
+    ) {
+
+        ps.setString(1, keyword);
+        ps.setString(2, "%" + keyword + "%");
+        ps.setString(3, keyword);
+        ps.setString(4, keyword);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            clearFields();
+            tableModel.setRowCount(0);
+
+            int count = 0;
+
+            while (rs.next()) {
+
+                tableModel.addRow(new Object[] {
+                    rs.getInt("room_id"),
+                    rs.getString("room_type"),
+                    rs.getBigDecimal("price"),
+                    rs.getBoolean("available")
+                        ? "Available"
+                        : "Unavailable"
+                });
+
+                count++;
+            }
+
+            if (count == 0) {
+                showError("No matching rooms found!");
+            } else {
+                showMessage(count + " room(s) found!");
+            }
+        }
+
+    } catch (SQLException e) {
+
+        showError("Unable to search rooms: "
+            + e.getMessage());
+    }
+}
     // Clear Input Fields
     private void clearFields() {
 
