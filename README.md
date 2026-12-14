@@ -146,3 +146,32 @@ project documentation and code reviews using dedicated GitHub branches.
 7. Configure the MySQL database connection.
 8. Run `gui.MainFrame` as a Java Application.
 
+## Member 1 - Customer Management Improvements
+
+### Contributions
+
+- Synchronized the customer management branch with main.
+- Added descriptive tooltips to customer input fields.
+- Improved input validation and automatic field focus.
+- Implemented customer table sorting.
+- Fixed row selection after sorting.
+- Enhanced search by customer ID, name, phone and email.
+- Improved database error handling with user-friendly messages.
+
+### Technologies Used
+
+- Java
+- Java Swing
+- MySQL
+- JDBC
+- Git and GitHub
+
+### Testing Status
+
+- Customer management code improvements completed.
+- Runtime testing of the latest changes is pending.
+- Final integration testing is planned on the main project.
+
+### Branch
+
+`customer_management`
