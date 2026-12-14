@@ -655,7 +655,32 @@ emailField.setToolTipText(
 
         idField.requestFocusInWindow();
     }
+// Handle Database Errors
+    private void handleDatabaseError(
+        String operation, SQLException e
+    ) {
 
+        System.err.println(
+            operation + ": " + e.getMessage()
+        );
+
+        String state = e.getSQLState();
+
+        if (state != null && state.startsWith("08")) {
+
+            showError(
+                "Database connection failed. "
+                + "Please check the connection and try again."
+            );
+
+        } else {
+
+            showError(
+                "Unable to " + operation
+                + ". Please try again."
+            );
+        }
+    }
     // Success Message
     private void showMessage(String message) {
 
