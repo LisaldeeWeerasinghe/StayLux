@@ -85,15 +85,24 @@ public class RoomPanel extends JPanel {
         fields.setOpaque(false);
 
         idField = new JTextField();
-        typeField = new JTextField();
-        priceField = new JTextField();
+typeField = new JTextField();
+priceField = new JTextField();
 
-        availabilityBox = new JComboBox<>(
-            new String[] {
-                "Available",
-                "Unavailable"
-            }
-        );
+idField.setToolTipText(
+    "Enter a unique positive room ID"
+);
+
+typeField.setToolTipText(
+    "Enter the room type, e.g. Single or Double"
+);
+
+priceField.setToolTipText(
+    "Enter a positive price with up to 2 decimal places"
+);
+
+        availabilityBox.setToolTipText(
+    "Select the current room availability"
+);
 
         fields.add(createField("Room ID", idField));
         fields.add(createField("Room Type", typeField));
@@ -242,6 +251,14 @@ public class RoomPanel extends JPanel {
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
+            @Override
+public Class<?> getColumnClass(int column) {
+    switch (column) {
+        case 0: return Integer.class;
+        case 2: return BigDecimal.class;
+        default: return String.class;
+    }
+}
 
             @Override
             public boolean isCellEditable(
@@ -252,6 +269,7 @@ public class RoomPanel extends JPanel {
         };
 
         roomTable = new JTable(tableModel);
+roomTable.setAutoCreateRowSorter(true);
 
         roomTable.setRowHeight(30);
 
@@ -274,9 +292,11 @@ public class RoomPanel extends JPanel {
 
                 if (!e.getValueIsAdjusting()) {
 
-                    int row = roomTable.getSelectedRow();
+                   int row = roomTable.getSelectedRow();
 
-                    if (row >= 0) {
+if (row >= 0) {
+
+    row = roomTable.convertRowIndexToModel(row);
 
                         idField.setText(
                             tableModel.getValueAt(row, 0)
@@ -352,39 +372,43 @@ public class RoomPanel extends JPanel {
     // Validate Room Details
     private boolean validateFields() {
 
-        try {
+    try {
+        getRoomId();
 
-            getRoomId();
+    } catch (IllegalArgumentException e) {
 
-        } catch (IllegalArgumentException e) {
-
-            showError("Enter a valid positive Room ID!");
-            return false;
-        }
-
-        String type = typeField.getText().trim();
-
-        if (type.isEmpty() || type.length() > 50) {
-
-            showError("Enter a valid Room Type!");
-            return false;
-        }
-
-        try {
-
-            getPrice();
-
-        } catch (IllegalArgumentException e) {
-
-            showError(
-                "Enter a valid positive price with up to 2 decimal places!"
-            );
-
-            return false;
-        }
-
-        return true;
+        showError("Enter a valid positive Room ID!");
+        idField.requestFocusInWindow();
+        idField.selectAll();
+        return false;
     }
+
+    String type = typeField.getText().trim();
+
+    if (type.isEmpty() || type.length() > 50) {
+
+        showError("Enter a valid Room Type!");
+        typeField.requestFocusInWindow();
+        typeField.selectAll();
+        return false;
+    }
+
+    try {
+        getPrice();
+
+    } catch (IllegalArgumentException e) {
+
+        showError(
+            "Enter a valid positive price with up to 2 decimal places!"
+        );
+
+        priceField.requestFocusInWindow();
+        priceField.selectAll();
+        return false;
+    }
+
+    return true;
+}
 
     // Get Availability
     private boolean isAvailable() {
@@ -602,74 +626,79 @@ public class RoomPanel extends JPanel {
     // Search Room
     private void searchRoom() {
 
-        try {
+    String keyword = JOptionPane.showInputDialog(
+        this,
+        "Enter Room ID, Type or Availability:",
+        "Search Room",
+        JOptionPane.QUESTION_MESSAGE
+    );
 
-            int id = getRoomId();
-
-            String sql =
-                "SELECT * FROM rooms WHERE room_id = ?";
-
-            try (
-                Connection con =
-                    DatabaseConnection.getConnection();
-
-                PreparedStatement ps =
-                    con.prepareStatement(sql)
-            ) {
-
-                ps.setInt(1, id);
-
-                try (ResultSet rs = ps.executeQuery()) {
-
-                    if (rs.next()) {
-
-                        String status =
-                            rs.getBoolean("available")
-                                ? "Available"
-                                : "Unavailable";
-
-                        typeField.setText(
-                            rs.getString("room_type")
-                        );
-
-                        priceField.setText(
-                            rs.getBigDecimal("price")
-                                .toPlainString()
-                        );
-
-                        availabilityBox.setSelectedItem(
-                            status
-                        );
-
-                        tableModel.setRowCount(0);
-
-                        tableModel.addRow(new Object[] {
-
-                            rs.getInt("room_id"),
-                            rs.getString("room_type"),
-                            rs.getBigDecimal("price"),
-                            status
-                        });
-
-                        showMessage("Room found!");
-
-                    } else {
-
-                        showError("Room not found!");
-                    }
-                }
-            }
-
-        } catch (IllegalArgumentException e) {
-
-            showError("Enter a valid Room ID!");
-
-        } catch (SQLException e) {
-
-            showError(e.getMessage());
-        }
+    if (keyword == null) {
+        return;
     }
 
+    keyword = keyword.trim();
+
+    if (keyword.isEmpty()) {
+        showError("Please enter a search keyword!");
+        return;
+    }
+
+    String sql =
+        "SELECT * FROM rooms "
+        + "WHERE CAST(room_id AS CHAR) = ? "
+        + "OR room_type LIKE ? "
+        + "OR (available = 1 AND LOWER(?) = 'available') "
+        + "OR (available = 0 AND LOWER(?) = 'unavailable') "
+        + "ORDER BY room_id";
+
+    try (
+        Connection con =
+            DatabaseConnection.getConnection();
+
+        PreparedStatement ps =
+            con.prepareStatement(sql)
+    ) {
+
+        ps.setString(1, keyword);
+        ps.setString(2, "%" + keyword + "%");
+        ps.setString(3, keyword);
+        ps.setString(4, keyword);
+
+        try (ResultSet rs = ps.executeQuery()) {
+
+            clearFields();
+            tableModel.setRowCount(0);
+
+            int count = 0;
+
+            while (rs.next()) {
+
+                tableModel.addRow(new Object[] {
+                    rs.getInt("room_id"),
+                    rs.getString("room_type"),
+                    rs.getBigDecimal("price"),
+                    rs.getBoolean("available")
+                        ? "Available"
+                        : "Unavailable"
+                });
+
+                count++;
+            }
+
+            if (count == 0) {
+                showError("No matching rooms found!");
+            } else {
+                showMessage(count + " room(s) found!");
+            }
+        }
+
+    } catch (SQLException e) {
+
+        showError("Unable to search rooms: "
+            + e.getMessage());
+    }
+}
     // Clear Input Fields
     private void clearFields() {
 
@@ -684,6 +713,30 @@ public class RoomPanel extends JPanel {
         idField.requestFocusInWindow();
     }
 
+    // Handle Database Errors
+    private void handleDatabaseError(
+        String operation, SQLException e
+    ) {
+
+        System.err.println(
+            operation + ": " + e.getMessage()
+        );
+
+        String state = e.getSQLState();
+
+        if (state != null && state.startsWith("08")) {
+
+            showError(
+                "Database connection failed. Please try again."
+            );
+
+        } else {
+
+            showError(
+                "Unable to " + operation + ". Please try again."
+            );
+        }
+    }
     // Success Message
     private void showMessage(String message) {
 
