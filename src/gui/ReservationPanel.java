@@ -518,34 +518,63 @@ paymentStatusBox.setToolTipText("Select Paid or Pending");
 }
 
     // Validate Dates
-    private long getNights() {
+   
+private long getNights() {
 
-        LocalDate checkIn = LocalDate.parse(
+    LocalDate checkIn;
+    LocalDate checkOut;
+
+    try {
+        checkIn = LocalDate.parse(
             checkInField.getText().trim()
         );
+    } catch (java.time.format.DateTimeParseException e) {
 
-        LocalDate checkOut = LocalDate.parse(
-            checkOutField.getText().trim()
-        );
+        checkInField.requestFocusInWindow();
+        checkInField.selectAll();
 
-        if (checkIn.isBefore(LocalDate.now())) {
-
-            throw new IllegalArgumentException(
-                "Check-in date cannot be in the past!"
-            );
-        }
-
-        if (!checkOut.isAfter(checkIn)) {
-
-            throw new IllegalArgumentException(
-                "Check-out must be after check-in!"
-            );
-        }
-
-        return ChronoUnit.DAYS.between(
-            checkIn, checkOut
+        throw new IllegalArgumentException(
+            "Enter a valid check-in date (YYYY-MM-DD)!"
         );
     }
+
+    try {
+        checkOut = LocalDate.parse(
+            checkOutField.getText().trim()
+        );
+    } catch (java.time.format.DateTimeParseException e) {
+
+        checkOutField.requestFocusInWindow();
+        checkOutField.selectAll();
+
+        throw new IllegalArgumentException(
+            "Enter a valid check-out date (YYYY-MM-DD)!"
+        );
+    }
+
+    if (checkIn.isBefore(LocalDate.now())) {
+
+        checkInField.requestFocusInWindow();
+
+        throw new IllegalArgumentException(
+            "Check-in date cannot be in the past!"
+        );
+    }
+
+    if (!checkOut.isAfter(checkIn)) {
+
+        checkOutField.requestFocusInWindow();
+
+        throw new IllegalArgumentException(
+            "Check-out must be after check-in!"
+        );
+    }
+
+    return ChronoUnit.DAYS.between(
+        checkIn, checkOut
+    );
+}
+
 
     // Display Total Amount
     private void displayAmount(
