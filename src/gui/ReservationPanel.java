@@ -114,6 +114,13 @@ public class ReservationPanel extends JPanel {
             new String[] {"Paid", "Pending"}
         );
 
+        bookingIdField.setToolTipText("Enter a positive booking ID");
+customerBox.setToolTipText("Select a registered customer");
+roomBox.setToolTipText("Select an available room");
+checkInField.setToolTipText("Enter check-in date (YYYY-MM-DD)");
+checkOutField.setToolTipText("Enter check-out date (YYYY-MM-DD)");
+paymentMethodBox.setToolTipText("Select Cash or Card");
+paymentStatusBox.setToolTipText("Select Paid or Pending");
         nightsLabel = new JLabel("0");
 
         nightsLabel.setFont(
