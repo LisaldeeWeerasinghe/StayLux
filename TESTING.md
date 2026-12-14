@@ -43,3 +43,42 @@ the functionality and usability of the system.
 Database failure scenarios, detailed transaction
 validation and deployment on other computers
 require further testing.
+
+## Final Integration Testing
+
+**Test Date:** December 14, 2026
+**Branch:** gui_documentation
+**IDE:** Eclipse
+**Java Version:** Java 25
+**Database:** MySQL
+
+| Test Case | Result |
+|---|---|
+| GitHub project download and import | PASS |
+| Java compilation | PASS |
+| MySQL Connector configuration | PASS |
+| Database connection | PASS |
+| Dashboard statistics | PASS |
+| Dashboard refresh functionality | PASS |
+| Statistics card tooltips | PASS |
+| Payment overview layout | PASS |
+| Customers panel navigation | PASS |
+| Rooms panel navigation | PASS |
+| Reservations panel navigation | PASS |
+| Payments panel navigation | PASS |
+| Dashboard navigation | PASS |
+| Application exit functionality | PASS |
+
+### Final Test Summary
+
+The integrated project was downloaded from GitHub
+and tested in a separate Eclipse workspace.
+
+The database connection was successfully established
+after configuring the HOTEL_DB_PASSWORD environment
+variable.
+
+Compilation completed with 0 errors and 33 warnings.
+
+All final smoke tests passed. Full CRUD testing and
+detailed warning review are outside this smoke test.
