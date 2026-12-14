@@ -85,15 +85,24 @@ public class RoomPanel extends JPanel {
         fields.setOpaque(false);
 
         idField = new JTextField();
-        typeField = new JTextField();
-        priceField = new JTextField();
+typeField = new JTextField();
+priceField = new JTextField();
 
-        availabilityBox = new JComboBox<>(
-            new String[] {
-                "Available",
-                "Unavailable"
-            }
-        );
+idField.setToolTipText(
+    "Enter a unique positive room ID"
+);
+
+typeField.setToolTipText(
+    "Enter the room type, e.g. Single or Double"
+);
+
+priceField.setToolTipText(
+    "Enter a positive price with up to 2 decimal places"
+);
+
+        availabilityBox.setToolTipText(
+    "Select the current room availability"
+);
 
         fields.add(createField("Room ID", idField));
         fields.add(createField("Room Type", typeField));
