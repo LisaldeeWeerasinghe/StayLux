@@ -251,6 +251,7 @@ emailField.setToolTipText(
         };
 
         customerTable = new JTable(tableModel);
+        customerTable.setAutoCreateRowSorter(true);
 
         customerTable.setRowHeight(30);
 
@@ -273,9 +274,11 @@ emailField.setToolTipText(
 
                 if (!e.getValueIsAdjusting()) {
 
-                    int row = customerTable.getSelectedRow();
+                   int row = customerTable.getSelectedRow();
 
-                    if (row >= 0) {
+                   if (row >= 0) {
+
+         row = customerTable.convertRowIndexToModel(row);
 
                         idField.setText(
                             tableModel.getValueAt(row, 0)
