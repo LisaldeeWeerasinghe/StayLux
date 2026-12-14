@@ -361,39 +361,43 @@ priceField.setToolTipText(
     // Validate Room Details
     private boolean validateFields() {
 
-        try {
+    try {
+        getRoomId();
 
-            getRoomId();
+    } catch (IllegalArgumentException e) {
 
-        } catch (IllegalArgumentException e) {
-
-            showError("Enter a valid positive Room ID!");
-            return false;
-        }
-
-        String type = typeField.getText().trim();
-
-        if (type.isEmpty() || type.length() > 50) {
-
-            showError("Enter a valid Room Type!");
-            return false;
-        }
-
-        try {
-
-            getPrice();
-
-        } catch (IllegalArgumentException e) {
-
-            showError(
-                "Enter a valid positive price with up to 2 decimal places!"
-            );
-
-            return false;
-        }
-
-        return true;
+        showError("Enter a valid positive Room ID!");
+        idField.requestFocusInWindow();
+        idField.selectAll();
+        return false;
     }
+
+    String type = typeField.getText().trim();
+
+    if (type.isEmpty() || type.length() > 50) {
+
+        showError("Enter a valid Room Type!");
+        typeField.requestFocusInWindow();
+        typeField.selectAll();
+        return false;
+    }
+
+    try {
+        getPrice();
+
+    } catch (IllegalArgumentException e) {
+
+        showError(
+            "Enter a valid positive price with up to 2 decimal places!"
+        );
+
+        priceField.requestFocusInWindow();
+        priceField.selectAll();
+        return false;
+    }
+
+    return true;
+}
 
     // Get Availability
     private boolean isAvailable() {
