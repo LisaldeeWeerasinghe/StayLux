@@ -79,10 +79,26 @@ public class CustomerPanel extends JPanel {
 
         fields.setOpaque(false);
 
-        idField = new JTextField();
-        nameField = new JTextField();
-        phoneField = new JTextField();
-        emailField = new JTextField();
+idField = new JTextField();
+nameField = new JTextField();
+phoneField = new JTextField();
+emailField = new JTextField();
+
+idField.setToolTipText(
+    "Enter a unique positive customer ID"
+);
+
+nameField.setToolTipText(
+    "Enter the customer's full name"
+);
+
+phoneField.setToolTipText(
+    "Enter a 10-digit phone number"
+);
+
+emailField.setToolTipText(
+    "Enter a valid email address"
+);
 
         fields.add(createField("Customer ID", idField));
         fields.add(createField("Full Name", nameField));
