@@ -354,6 +354,8 @@ paymentStatusBox.setToolTipText("Select Paid or Pending");
         };
 
         bookingTable = new JTable(tableModel);
+        bookingTable.setAutoCreateRowSorter(true);
+        bookingTable.getTableHeader().setReorderingAllowed(false);
 
         bookingTable.setRowHeight(28);
 
@@ -375,7 +377,9 @@ paymentStatusBox.setToolTipText("Select Paid or Pending");
                 if (!e.getValueIsAdjusting() && row >= 0) {
 
                     bookingIdField.setText(
-                        tableModel.getValueAt(row, 0)
+                       tableModel.getValueAt(
+    bookingTable.convertRowIndexToModel(row), 0
+)
                             .toString()
                     );
                 }
